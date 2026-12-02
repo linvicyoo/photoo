@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>攝影作品集</title>
+<!-- 分享預覽（LINE / FB / IG）：放上 GitHub 時會由自動流程依 data.json 改成你的名字與作品 -->
+<meta name="description" content="攝影作品集 — 風景、人像與街頭的光影紀錄。" data-og="desc">
+<meta property="og:type" content="website">
+<meta property="og:title" content="攝影作品集" data-og="title">
+<meta property="og:description" content="攝影作品集 — 風景、人像與街頭的光影紀錄。" data-og="desc">
+<meta property="og:image" content="" data-og="image">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600&display=swap">
 <style>
@@ -80,7 +87,7 @@ a{color:inherit;text-decoration:none}
 .cd,.cr{position:fixed;left:0;top:0;pointer-events:none;z-index:200;opacity:0;transition:opacity .3s;will-change:transform}
 .cd{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--acc)}
 .cr{width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid var(--acc);border-radius:50%;display:grid;place-items:center;transition:width .35s,height .35s,margin .35s,background .3s,opacity .3s}
-.cr span{font:500 9px var(--mono);letter-spacing:.22em;color:#000;opacity:0;transition:opacity .25s}
+.cr span::after{content:attr(data-t)}.cr span{font:500 9px var(--mono);letter-spacing:.22em;color:#000;opacity:0;transition:opacity .25s}
 .cr.lk{width:50px;height:50px;margin:-25px 0 0 -25px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .cr.ph{width:80px;height:80px;margin:-40px 0 0 -40px;background:#F2EFE9;border-color:#F2EFE9}.cr.ph span{opacity:1}
 @media(hover:hover) and (pointer:fine){body.cc,body.cc a,body.cc button,body.cc .card .fr{cursor:none}body.cc input,body.cc textarea,body.cc select{cursor:auto}}
@@ -282,16 +289,16 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 <body>
 <div id="bgImg" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
-<div class="cd" id="cDot" aria-hidden="true"></div><div class="cr" id="cRing" aria-hidden="true"><span>VIEW</span></div>
+<div class="cd" id="cDot" aria-hidden="true"></div><div class="cr" id="cRing" aria-hidden="true"><span data-t="VIEW"></span></div>
 
 <header id="hdr" class="over"><div class="wrap hd">
-  <a class="brand" href="#top"><b id="hName">YU-AN LIN</b><span class="mono" id="hTag">PORTFOLIO</span></a>
+  <a class="brand" href="#top"><b id="hName"></b><span class="mono" id="hTag"></span></a>
   <nav class="nav" aria-label="主導覽"><a href="#works"><i>作品</i>WORKS</a><a href="#about"><i>關於</i>ABOUT</a><a href="#archive" class="nArc"><i>經歷</i>ARCHIVE</a><a href="#contact" class="nCt"><i>聯絡</i>CONTACT</a></nav>
   <div class="hact"><button class="pill" id="thBtn" hidden>外觀</button><button class="pill solid" id="upBtn" hidden>＋ 上傳</button><button class="menu-b mono" id="menuBtn" aria-label="開啟選單">MENU</button></div>
 </div></header>
 
 <div class="mmenu" id="mmenu" aria-hidden="true">
-  <div class="top"><span class="brand"><b id="mName">YU-AN LIN</b></span><button class="mono" id="menuX" style="padding:10px 4px">CLOSE ✕</button></div>
+  <div class="top"><span class="brand"><b id="mName"></b></span><button class="mono" id="menuX" style="padding:10px 4px" aria-label="關閉選單">CLOSE ✕</button></div>
   <nav><a href="#works"><b>Works</b><span class="mono mute">01 / 作品</span></a><a href="#about"><b>About</b><span class="mono mute">02 / 關於</span></a><a href="#archive" class="nArc"><b>Archive</b><span class="mono mute">03 / 經歷</span></a><a href="#contact" class="nCt"><b>Contact</b><span class="mono mute">04 / 聯絡</span></a></nav>
   <div class="ow" id="mOwn" hidden><button class="pill" id="mTh">外觀設定</button><button class="pill" id="mAb">編輯自介</button></div>
 </div>
@@ -302,7 +309,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
     <div class="hl mono"><span id="hIssue">PORTFOLIO — SELECTED WORKS</span><span class="hide-s" id="hCats"></span><span id="hLoc"></span></div>
     <div class="hmid" id="heroQ" title="點一下換一句標語">
       <p class="mono k">LIGHT, SHADOW &amp; FORM</p>
-      <h1 id="hBig">YU-AN LIN</h1>
+      <h1 id="hBig"></h1>
       <div class="hsub" id="hSub"><p class="zh" id="heroT"></p><span class="ln"></span><p class="en" id="heroP" lang="en"></p></div>
     </div>
     <div class="hl mono"><a href="#works" class="scroll"><span class="sl"><i></i></span>SCROLL TO EXPLORE</a><span id="hYears">SELECTED WORKS</span></div>
@@ -320,7 +327,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 </main>
 
 <section id="about" class="sb"><div class="wrap sec ab">
-  <div class="rv"><div class="por" id="av">Y</div><div class="pcap mono"><span id="aLoc"></span><span>PORTRAIT</span></div></div>
+  <div class="rv"><div class="por" id="av"></div><div class="pcap mono"><span id="aLoc"></span><span>PORTRAIT</span></div></div>
   <div class="rv">
     <p class="lab">02 / About the Photographer</p>
     <h2 class="h2" id="aName"></h2><p class="atag" id="aTag"></p>
