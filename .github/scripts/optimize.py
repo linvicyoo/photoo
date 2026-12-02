@@ -53,3 +53,37 @@ for f in sorted(photos.iterdir()):
 
 (OUT / "thumbs.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
 print(f"完成：處理 {len(index)} 張，共省下約 {max(saved,0)//1024} KB")
+
+# ── 分享預覽（LINE / FB 抓的標題、說明、預覽圖）依 data.json 寫進 index.html ──
+import html, re
+try:
+    data = json.loads((OUT / "data.json").read_text(encoding="utf-8"))
+except Exception:
+    data = {}
+prof, theme = data.get("profile") or {}, data.get("theme") or {}
+name = " ".join(x for x in [prof.get("name", ""), prof.get("en", "")] if x).strip()
+title = f"{name}｜攝影作品集" if name else "攝影作品集"
+bio = (prof.get("bio") or "").strip().split("\n")[0]
+desc = "　".join(x for x in [prof.get("tag", ""), bio] if x)[:110] or "攝影作品集"
+repo = os.environ.get("GITHUB_REPOSITORY", "")
+owner, _, rname = repo.partition("/")
+site = f"https://{owner.lower()}.github.io/" + ("" if rname.lower() == f"{owner.lower()}.github.io" else f"{rname}/") if repo else ""
+def first_image():
+    if theme.get("hero"):
+        return theme["hero"].lstrip("/")
+    for p in data.get("photos") or []:
+        u = (p.get("url") or "").lstrip("/")
+        if u in index:
+            return u
+    return ""
+img = first_image()
+img = index.get(img, {}).get("thumb", img) if img else ""
+page = OUT / "index.html"
+h = page.read_text(encoding="utf-8")
+def put(key, val):
+    global h
+    h = re.sub(r'content="[^"]*"(\s+data-og="%s")' % key, 'content="%s"\\1' % html.escape(val, quote=True).replace("\\", "\\\\"), h)
+put("title", title); put("desc", desc); put("image", site + img if (site and img) else "")
+h = re.sub(r"<title>[^<]*</title>", "<title>%s</title>" % html.escape(title), h, count=1)
+page.write_text(h, encoding="utf-8")
+print(f"分享預覽：{title}／{desc[:30]}…／{site + img if img else '（無圖）'}")
