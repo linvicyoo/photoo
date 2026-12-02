@@ -11,7 +11,7 @@
   "profile": {
     "name": "佑仔",
     "en": "Lin Vic yoo",
-    "tag": "風景／人像攝影",
+    "tag": "人像／COS / 風景攝影",
     "loc": "台北 / TAIPEI",
     "avatar": "",
     "heroOn": true,
@@ -79,12 +79,12 @@
     ],
     "arc": [],
     "mail": "linvicyoo@gmail.com",
-    "ig": ""
+    "ig": "vic._.photo"
   },
   "theme": {
     "hero": "",
     "layout": "editorial",
-    "mode": "dark",
+    "mode": "system",
     "bg": "default",
     "color": "#16171a",
     "img": "",
