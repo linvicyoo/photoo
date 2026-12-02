@@ -98,11 +98,11 @@ collections:
             widget: object
             collapsed: true
             fields:
-              - { label: "首頁主圖（不選就用第一張橫幅作品）", name: hero, widget: image, required: false }
+              - { label: "首頁封面（固定用這張；不選就用最早上傳的橫幅作品）", name: hero, widget: image, required: false }
               - { label: "作品排版", name: layout, widget: select, default: "editorial", options: [{ label: "錯落留白（畫冊）", value: "editorial" }, { label: "等高齊行", value: "justified" }] }
-              - { label: "深淺模式", name: mode, widget: select, default: "dark", options: [{ label: "跟隨系統", value: "system" }, { label: "淺色", value: "light" }, { label: "深色", value: "dark" }] }
-              - { label: "背景", name: bg, widget: select, default: "default", options: [{ label: "預設", value: "default" }, { label: "自訂顏色", value: "color" }, { label: "自訂圖片", value: "image" }] }
-              - { label: "背景顏色（背景選「自訂顏色」時，填 #16171a 這種色碼）", name: color, widget: string, required: false }
+              - { label: "訪客預設深淺（訪客可用頁首按鈕自己切換）", name: mode, widget: select, default: "dark", options: [{ label: "跟隨系統", value: "system" }, { label: "淺色", value: "light" }, { label: "深色", value: "dark" }] }
+              - { label: "背景", name: bg, widget: select, default: "default", options: [{ label: "預設", value: "default" }, { label: "亮色自訂底色", value: "color" }, { label: "自訂圖片", value: "image" }] }
+              - { label: "亮色模式底色（背景選「亮色自訂底色」時填色碼，例如 #6f8f95；不填就自動取封面照片的顏色）", name: color, widget: string, required: false }
               - { label: "背景圖片（背景選「自訂圖片」時）", name: img, widget: image, required: false }
               - { label: "背景圖遮罩濃度 0～90", name: dim, widget: number, value_type: int, min: 0, max: 90, default: 60, required: false }
               - { label: "照片深沉高反差濾鏡", name: fx, widget: boolean, default: true, required: false }
