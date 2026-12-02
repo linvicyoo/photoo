@@ -35,7 +35,7 @@ collections:
             summary: "{{fields.title}}（{{fields.cat}}）"
             required: false
             fields:
-              - { label: "照片或影片（照片建議長邊 2400px 以內；影片 MP4）", name: url, widget: file }
+              - { label: "照片或影片（JPG／PNG／WebP 原圖直接傳，網站會自動縮小；iPhone 的 HEIC 請先轉 JPG；影片用 MP4）", name: url, widget: file }
               - { label: "標題（選填）", name: title, widget: string, required: false }
               - label: "分類"
                 name: cat
