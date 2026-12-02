@@ -1,0 +1,43 @@
+# 每次在後台存檔（推送到 main）時：自動縮小照片、產生縮圖、發布網站
+name: 自動縮圖並發布作品集
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # 也可以在 Actions 頁面手動按「Run workflow」
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:                # 連續存檔時只保留最新一次
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安裝影像處理套件
+        run: pip install pillow
+      - name: 縮小照片、產生縮圖
+        run: python .github/scripts/optimize.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
