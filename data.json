@@ -1,0 +1,90 @@
+{
+  "photos": [],
+  "profile": {
+    "name": "佑仔",
+    "en": "Lin Vic yoo",
+    "tag": "風景／人像攝影",
+    "loc": "台北 / TAIPEI",
+    "avatar": "",
+    "heroOn": true,
+    "quotes": [
+      {
+        "zh": "光影之間，日常的片刻",
+        "en": "Moments between light and shadow"
+      },
+      {
+        "zh": "等一道光，落在對的地方",
+        "en": "Waiting for the light to land just right"
+      },
+      {
+        "zh": "把走過的路，收進一格畫面",
+        "en": "Every road I have walked, kept in a single frame"
+      },
+      {
+        "zh": "風景不說話，但它記得",
+        "en": "Landscapes never speak, yet they remember"
+      },
+      {
+        "zh": "慢一點，世界會自己靠過來",
+        "en": "Slow down, and the world comes closer"
+      },
+      {
+        "zh": "快門一按，時間停了一秒",
+        "en": "One click, and time holds still"
+      },
+      {
+        "zh": "留住那些差點錯過的光",
+        "en": "Keeping the light I almost missed"
+      },
+      {
+        "zh": "平凡的街角，也有故事",
+        "en": "Even an ordinary corner has a story"
+      },
+      {
+        "zh": "黃昏是最溫柔的濾鏡",
+        "en": "Dusk is the gentlest filter"
+      },
+      {
+        "zh": "看見，然後記得",
+        "en": "To see, and to remember"
+      }
+    ],
+    "quote": "「我想拍的從來不是風景本身，而是我站在那裡時，光落下來的樣子。」",
+    "bio": "喜歡在清晨與黃昏出門，等光線落在對的位置再按下快門。\n\n拍山、拍海，也拍身邊的人。這裡收著這幾年走過的地方與遇見的光。",
+    "disc": [
+      {
+        "en": "Landscape",
+        "tc": "山海風景"
+      },
+      {
+        "en": "Portrait",
+        "tc": "人像"
+      },
+      {
+        "en": "Street",
+        "tc": "街頭紀實"
+      },
+      {
+        "en": "Night",
+        "tc": "城市夜景"
+      }
+    ],
+    "arc": [],
+    "mail": "linvicyoo@gmail.com",
+    "ig": ""
+  },
+  "theme": {
+    "hero": "",
+    "layout": "editorial",
+    "mode": "dark",
+    "bg": "default",
+    "color": "#16171a",
+    "img": "",
+    "dim": 60,
+    "fx": true,
+    "grain": true,
+    "rev": true,
+    "cur": true,
+    "num": true
+  }
+}

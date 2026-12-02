@@ -1,0 +1,112 @@
+# ───────────────────────────────────────────────
+# 作品集後台設定（Decap CMS）
+# 已填好 GitHub 帳號 linvicyoo、倉庫 photoo，不用再改
+# ───────────────────────────────────────────────
+backend:
+  name: github
+  repo: linvicyoo/photoo   # 已填好：帳號 linvicyoo、倉庫 photoo
+  branch: main
+  commit_messages:
+    update: "更新作品集內容"
+    uploadMedia: "上傳 {{path}}"
+    deleteMedia: "刪除 {{path}}"
+
+media_folder: "photos"        # 上傳的檔案存在 repo 的 photos 資料夾
+public_folder: "/photos"      # 網站上的路徑
+slug:
+  encoding: "ascii"           # 檔名只留英數，避免中文檔名造成連結問題
+  clean_accents: true
+
+collections:
+  - name: site
+    label: "作品集"
+    delete: false
+    editor:
+      preview: false
+    files:
+      - name: data
+        label: "作品、自介、外觀"
+        file: "data.json"
+        fields:
+          - label: "作品（最上面的排在最前面，可拖曳排序）"
+            name: photos
+            widget: list
+            label_singular: "作品"
+            summary: "{{fields.title}}（{{fields.cat}}）"
+            required: false
+            fields:
+              - { label: "照片或影片（照片建議長邊 2400px 以內；影片 MP4）", name: url, widget: file }
+              - { label: "標題（選填）", name: title, widget: string, required: false }
+              - label: "分類"
+                name: cat
+                widget: select
+                default: "風景"
+                options: ["風景", "人像", "街拍", "建築", "自然生態", "夜景", "旅行", "其他"]
+              - { label: "日期（選填）", name: at, widget: datetime, required: false, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "影片封面（只有影片需要，選填）", name: thumb, widget: image, required: false }
+
+          - label: "自介、經歷、聯絡"
+            name: profile
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "中文名稱", name: name, widget: string, required: false }
+              - { label: "英文名稱／品牌（主圖大標）", name: en, widget: string, required: false }
+              - { label: "一句話介紹（拍攝類型）", name: tag, widget: string, required: false }
+              - { label: "所在地", name: loc, widget: string, required: false }
+              - { label: "形象照", name: avatar, widget: image, required: false }
+              - { label: "主圖上顯示標語", name: heroOn, widget: boolean, default: true, required: false }
+              - label: "標語清單（每次打開隨機出現一句）"
+                name: quotes
+                widget: list
+                required: false
+                summary: "{{fields.zh}}"
+                fields:
+                  - { label: "中文", name: zh, widget: string }
+                  - { label: "English（選填）", name: en, widget: string, required: false }
+              - { label: "創作理念（引言）", name: quote, widget: text, required: false }
+              - { label: "自我介紹（空一行分段）", name: bio, widget: text, required: false }
+              - label: "專長領域"
+                name: disc
+                widget: list
+                required: false
+                summary: "{{fields.en}} {{fields.tc}}"
+                fields:
+                  - { label: "English", name: en, widget: string }
+                  - { label: "中文", name: tc, widget: string, required: false }
+              - label: "經歷與合作（留空就不顯示）"
+                name: arc
+                widget: list
+                required: false
+                summary: "{{fields.tc}}"
+                fields:
+                  - { label: "分組（中文）", name: tc, widget: string }
+                  - { label: "分組（English）", name: en, widget: string, required: false }
+                  - label: "項目"
+                    name: items
+                    widget: list
+                    summary: "{{fields.y}} {{fields.t}}"
+                    fields:
+                      - { label: "年份", name: y, widget: string }
+                      - { label: "項目", name: t, widget: string }
+                      - { label: "備註（選填）", name: m, widget: string, required: false }
+              - { label: "Email", name: mail, widget: string, required: false }
+              - { label: "Instagram 帳號（不用加 @）", name: ig, widget: string, required: false }
+
+          - label: "外觀"
+            name: theme
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "首頁主圖（不選就用第一張橫幅作品）", name: hero, widget: image, required: false }
+              - { label: "作品排版", name: layout, widget: select, default: "editorial", options: [{ label: "錯落留白（畫冊）", value: "editorial" }, { label: "等高齊行", value: "justified" }] }
+              - { label: "深淺模式", name: mode, widget: select, default: "dark", options: [{ label: "跟隨系統", value: "system" }, { label: "淺色", value: "light" }, { label: "深色", value: "dark" }] }
+              - { label: "背景", name: bg, widget: select, default: "default", options: [{ label: "預設", value: "default" }, { label: "自訂顏色", value: "color" }, { label: "自訂圖片", value: "image" }] }
+              - { label: "背景顏色（背景選「自訂顏色」時，填 #16171a 這種色碼）", name: color, widget: string, required: false }
+              - { label: "背景圖片（背景選「自訂圖片」時）", name: img, widget: image, required: false }
+              - { label: "背景圖遮罩濃度 0～90", name: dim, widget: number, value_type: int, min: 0, max: 90, default: 60, required: false }
+              - { label: "照片深沉高反差濾鏡", name: fx, widget: boolean, default: true, required: false }
+              - { label: "底片顆粒", name: grain, widget: boolean, default: true, required: false }
+              - { label: "捲動淡入", name: rev, widget: boolean, default: true, required: false }
+              - { label: "圓點游標（電腦）", name: cur, widget: boolean, default: true, required: false }
+              - { label: "作品編號 01 / 12", name: num, widget: boolean, default: true, required: false }
