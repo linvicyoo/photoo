@@ -751,9 +751,9 @@ function setEdit(){['upBtn','fab','thBtn','edAbout'].forEach(id=>$(id).hidden=!c
 /* ---------- 資料整理（雲端與靜態展示共用） ---------- */
 let staticMode=false;
 /* 靜態展示：/photos/x.jpg 一律轉成相對路徑，放在網域根目錄或子資料夾都能用 */
-const okUrl=v=>typeof v!=='string'?'':v.startsWith('/_blob/')?v:(staticMode&&/^\/?photos\/[\w.~%-]+$/.test(v))?v.replace(/^\//,''):'';
+const okUrl=v=>typeof v!=='string'?'':v.startsWith('/_blob/')?v:(staticMode&&/^\/?photos\/(thumbs\/)?[\w.~%-]+$/.test(v))?v.replace(/^\//,''):'';
 const str=(x,n)=>String(x??'').slice(0,n);
-function normPhoto(v,id){const url=okUrl(v.url)||(!staticMode&&v.asset?'/_blob/'+v.asset:'');
+function normPhoto(v,id){let url=okUrl(v.url)||(!staticMode&&v.asset?'/_blob/'+v.asset:'');if(/\.(heic|heif|tiff?|raw|dng|cr2|nef|arw)$/i.test(url))url='';/* 瀏覽器無法顯示的格式就不列出 */
   return{id:str(id||url,120),title:str(v.title,40),cat:str(v.cat||'其他',12),w:+v.w||0,h:+v.h||0,at:+v.at||Date.parse(v.at)||0,asset:v.asset,thumbAsset:v.thumbAsset,
     type:v.type==='video'||/\.(mp4|webm|mov|m4v)$/i.test(url)?'video':'photo',dur:+v.dur||0,thumb:okUrl(v.thumb),url}}
 /* Decap CMS 存檔時不會記錄長寬：開頁時自己量一次 */
@@ -775,6 +775,9 @@ function useTheme(t){theme=t;savedTheme={...t};if(!$('thOv').classList.contains(
 async function loadStatic(){if(location.protocol==='file:')return false;try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)return false;const d=await r.json();if(!d||typeof d!=='object')return false;
   staticMode=true;if(Array.isArray(d.cats))cats=d.cats.map(String).slice(0,40);
   photos=(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p==='object').map(p=>normPhoto(p,p.id)).filter(p=>p.url);
+  /* GitHub 自動縮圖產生的 thumbs.json（沒有就略過）：作品牆改用小縮圖，也省去量尺寸 */
+  try{const t=await fetch('thumbs.json',{cache:'no-store'});if(t.ok){const m=await t.json();photos.forEach(p=>{const e=m&&m[p.url];if(!e||p.type==='video')return;
+    if(!p.thumb){const th=okUrl(e.thumb);if(th)p.thumb=th}if(+e.w&&+e.h){p.w=+e.w;p.h=+e.h}})}}catch(e){}
   await Promise.all(photos.filter(p=>!p.w||!p.h).map(measure));photos.forEach(p=>{if(!p.w||!p.h){p.w=3;p.h=2}});
   profile=normProfile(d.profile||null);if(d.theme)useTheme(normTheme(d.theme));return true}catch(e){return false}}
 
