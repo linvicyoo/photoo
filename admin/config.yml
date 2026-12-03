@@ -28,9 +28,10 @@ collections:
         label: "作品、自介、外觀"
         file: "data.json"
         fields:
-          - label: "作品（最上面的排在最前面，可拖曳排序）"
+          - label: "作品（最上面的排在最前面；新增的作品會自動放到最上面，也可拖曳排序）"
             name: photos
             widget: list
+            add_to_top: true
             label_singular: "作品"
             summary: "{{fields.title}}（{{fields.cat}}）"
             required: false
@@ -43,7 +44,7 @@ collections:
                 default: "風景"
                 options: ["風景", "人像", "街拍", "建築", "自然生態", "夜景", "旅行", "其他"]
               - { label: "新分類（選填：選單裡沒有的分類直接打在這裡，填了就用這個、不用上面的）", name: catx, widget: string, required: false }
-              - { label: "日期（選填）", name: at, widget: datetime, required: false, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "日期（選填）", name: at, widget: datetime, required: false, default: "{{now}}", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
               - { label: "影片封面（只有影片需要，選填）", name: thumb, widget: image, required: false }
 
           - label: "自介、經歷、聯絡"
