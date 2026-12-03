@@ -1,8 +1,29 @@
 {
   "photos": [
     {
-      "url": "/photos/IMG_3119.JPG",
-      "title": "測試",
+      "url": "/photos/IMG_3366.jpeg",
+      "title": "小綿",
+      "cat": "人像",
+      "at": "",
+      "thumb": ""
+    },
+    {
+      "url": "/photos/IMG_3364.jpeg",
+      "title": "小綿",
+      "cat": "人像",
+      "at": "",
+      "thumb": ""
+    },
+    {
+      "url": "/photos/IMG_2923.jpeg",
+      "title": "",
+      "cat": "人像",
+      "at": "",
+      "thumb": ""
+    },
+    {
+      "url": "/photos/IMG_2921.jpeg",
+      "title": "",
       "cat": "人像",
       "at": "",
       "thumb": ""
@@ -82,13 +103,13 @@
     "ig": "vic._.photo"
   },
   "theme": {
-    "hero": "",
+    "hero": "/photos/IMG_2011.jpeg",
     "layout": "editorial",
     "mode": "system",
     "bg": "default",
     "color": "#16171a",
     "img": "",
-    "dim": 60,
+    "dim": 50,
     "fx": true,
     "grain": true,
     "rev": true,
