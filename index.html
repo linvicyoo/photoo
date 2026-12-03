@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" class="m-dark">
 <head>
+<script>/* 線上版：資料讀進來之前先不顯示，避免閃過預設內容 */if(/^https?:$/.test(location.protocol))document.documentElement.classList.add('pre');setTimeout(function(){document.documentElement.classList.remove('pre')},4000)</script>
+<style>html.pre{background:#0B1013}html.pre body{opacity:0}body{transition:opacity .35s ease}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>攝影作品集</title>
@@ -95,6 +97,7 @@ a{color:inherit;text-decoration:none}
 .pill.sm{min-height:26px;padding:0 10px;font-size:10px}
 [hidden]{display:none!important}
 /* 底片顆粒與游標 */
+.boot .hmid,.boot .hl,.boot #about,.boot #contact,.boot .brand{opacity:0}.hmid,.hl,#about,#contact,.brand{transition:opacity .45s}
 .grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;background-size:180px 180px;transform:translateZ(0);will-change:transform;contain:strict}
 .nograin .grain{display:none}
 .cd,.cr{position:fixed;left:0;top:0;pointer-events:none;z-index:200;opacity:0;transition:opacity .3s;will-change:transform}
@@ -450,52 +453,23 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 <script>
 {
 const $=id=>document.getElementById(id);
+document.documentElement.classList.add('boot');
+const boot=()=>{ready=true;document.documentElement.classList.remove('boot')};setTimeout(()=>{if(!ready){boot();renderAll()}},4000);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const DEF_CATS=['風景','人像','街拍','建築','自然生態','夜景','其他'];
 const CAT_EN={'風景':'LANDSCAPE','人像':'PORTRAIT','街拍':'STREET','建築':'ARCHITECTURE','自然生態':'NATURE','夜景':'NIGHT','其他':'OTHERS','旅行':'TRAVEL'};
 const DEF_Q=[['光影之間，日常的片刻','Moments between light and shadow'],['等一道光，落在對的地方','Waiting for the light to land just right'],['把走過的路，收進一格畫面','Every road I have walked, kept in a single frame'],['風景不說話，但它記得','Landscapes never speak, yet they remember'],['慢一點，世界會自己靠過來','Slow down, and the world comes closer'],['快門一按，時間停了一秒','One click, and time holds still'],['留住那些差點錯過的光','Keeping the light I almost missed'],['平凡的街角，也有故事','Even an ordinary corner has a story'],['黃昏是最溫柔的濾鏡','Dusk is the gentlest filter'],['看見，然後記得','To see, and to remember']].map(([zh,en])=>({zh,en}));
-const SAMPLE_PROFILE={name:'林予安',en:'Yu-An Lin',tag:'風景／人像攝影',loc:'台北 / TAIPEI',heroOn:true,
-  quote:'「我想拍的從來不是風景本身，而是我站在那裡時，光落下來的樣子。」',
-  bio:'喜歡在清晨與黃昏出門，等光線落在對的位置再按下快門。\n\n拍山、拍海，也拍身邊的人。這裡收著這幾年走過的地方與遇見的光。',
-  disc:[{en:'Landscape',tc:'山海風景'},{en:'Portrait',tc:'人像'},{en:'Street',tc:'街頭紀實'},{en:'Night',tc:'城市夜景'}],
-  arc:[{tc:'展覽',en:'Exhibitions',items:[{y:'2026',t:'《等光》攝影小展',m:'台北・獨立空間'},{y:'2025',t:'《島嶼的邊緣》攝影聯展',m:'台南'}]},
-       {tc:'合作',en:'Clients',items:[{y:'2025',t:'在地咖啡品牌 季節視覺拍攝',m:'Commercial'}]},
-       {tc:'刊登',en:'Press',items:[{y:'2024',t:'旅行刊物 東海岸專題',m:'Print'}]}],
-  mail:'hello@example.com',ig:'example.photo',avatar:'',sample:true};
+const EMPTY_PROFILE={name:'',en:'',tag:'',loc:'',heroOn:true,quote:'',bio:'',disc:[],arc:[],mail:'',ig:'',avatar:''};
+/* 編輯自介時的淡色提示（不會存進資料） */
+const PH={name:'你的名字',en:'English name',tag:'例：風景／人像攝影',loc:'例：台北 / TAIPEI',quote:'一句代表你的話',bio:'簡單介紹自己（空一行可分段）',disc:'Landscape | 山海風景\nPortrait | 人像',arc:'展覽 | Exhibitions\n2026 | 展覽名稱 | 地點',mail:'you@example.com'};
 const DEF_TH={mode:'dark',bg:'default',color:'#16171a',img:'',imgId:'',dim:60,layout:'editorial',fx:true,grain:true,rev:true,cur:true,num:true,heroId:''};
 let db=null,assets=null,canEdit=false,live=false;
-let photos=[],cats=DEF_CATS.slice(),profile=SAMPLE_PROFILE,theme={...DEF_TH},filter='全部',view=[],cur=-1,samples=null;
+let photos=[],cats=DEF_CATS.slice(),profile={...EMPTY_PROFILE},theme={...DEF_TH},filter='全部',view=[],cur=-1,ready=false;
 let dense=false;try{dense=localStorage.getItem('pf-dense')==='1'}catch(e){}
 let rowH=280;try{const z=+localStorage.getItem('pf-zoom');if(z>=150&&z<=460)rowH=z}catch(e){}
 $('zoom').value=rowH;
 const catEn=c=>CAT_EN[c]||c;
-
-/* ---------- 範例作品（程式繪製） ---------- */
-function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
-function lg(c,y0,y1,stops){const g=c.createLinearGradient(0,y0,0,y1);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g}
-function ridge(c,W,H,base,amp,col,r,f){c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=W/80){c.lineTo(x,base+Math.sin(x*f+r()*0.3)*amp*0.5+Math.sin(x*f*2.7)*amp*0.3+(r()-.5)*amp*0.25)}c.lineTo(W,H);c.fill()}
-const KINDS=[
- {t:'山稜線的最後一道光',c:'風景',w:1500,h:1000,d(c,W,H,r){c.fillStyle=lg(c,0,H,['#2b3a67','#c86b5a','#f3b16b','#f7d79a']);c.fillRect(0,0,W,H);c.fillStyle='rgba(255,236,190,.9)';c.beginPath();c.arc(W*.68,H*.58,H*.07,0,7);c.fill();ridge(c,W,H,H*.6,H*.18,'#6b4a5e',r,.006);ridge(c,W,H,H*.7,H*.14,'#43324a',r,.009);ridge(c,W,H,H*.82,H*.1,'#221a2b',r,.013)}},
- {t:'午後窗邊',c:'人像',w:800,h:1200,d(c,W,H,r){c.fillStyle=lg(c,0,H,['#4a3b33','#8a6c58','#2f2620']);c.fillRect(0,0,W,H);for(let i=0;i<26;i++){c.fillStyle=`rgba(255,${200+r()*40|0},150,${r()*.25})`;c.beginPath();c.arc(r()*W,r()*H*.6,20+r()*60,0,7);c.fill()}c.fillStyle='#1a1411';c.beginPath();c.ellipse(W*.5,H*.42,W*.17,H*.13,0,0,7);c.fill();c.beginPath();c.moveTo(W*.1,H);c.quadraticCurveTo(W*.14,H*.6,W*.5,H*.58);c.quadraticCurveTo(W*.86,H*.6,W*.9,H);c.fill();c.fillStyle='rgba(255,210,160,.35)';c.beginPath();c.ellipse(W*.6,H*.42,W*.07,H*.1,0,-1.4,1.4);c.fill()}},
- {t:'城市醒著的時候',c:'夜景',w:1600,h:900,d(c,W,H,r){c.fillStyle=lg(c,0,H,['#0b1030','#1d2457','#3a2d5c']);c.fillRect(0,0,W,H);let x=0;while(x<W){const bw=40+r()*90,bh=H*(.25+r()*.5);c.fillStyle='#0a0c1c';c.fillRect(x,H-bh,bw,bh);for(let y=H-bh+10;y<H-10;y+=16)for(let k=x+6;k<x+bw-8;k+=12)if(r()<.38){c.fillStyle=r()<.8?'#f6c96b':'#9fd3ff';c.fillRect(k,y,5,7)}x+=bw+2}c.fillStyle='rgba(246,201,107,.18)';c.fillRect(0,H*.92,W,H*.08)}},
- {t:'雨後的巷口',c:'街拍',w:900,h:1200,d(c,W,H,r){c.fillStyle=lg(c,0,H,['#27323a','#3e4d57','#1b2228']);c.fillRect(0,0,W,H);c.fillStyle='#141a1f';c.fillRect(0,0,W*.22,H*.7);c.fillRect(W*.78,0,W*.22,H*.72);for(let i=0;i<9;i++){c.fillStyle=`rgba(255,${120+r()*100|0},80,.8)`;c.fillRect(W*(.03+r()*.15),H*(.08+i*.07),10+r()*30,12)}c.fillStyle='#e9b46a';c.beginPath();c.arc(W*.62,H*.3,9,0,7);c.fill();c.fillStyle='rgba(233,180,106,.25)';c.fillRect(W*.6,H*.72,22,H*.26);c.fillStyle='#0c0f12';c.beginPath();c.ellipse(W*.45,H*.6,W*.035,H*.03,0,0,7);c.fill();c.fillRect(W*.42,H*.62,W*.06,H*.13);c.fillStyle='#b23a2f';c.beginPath();c.ellipse(W*.45,H*.585,W*.09,H*.025,0,3.14,6.28);c.fill();c.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<200;i++)c.fillRect(r()*W,r()*H,1,14)}},
- {t:'退潮',c:'風景',w:1500,h:1000,d(c,W,H,r){c.fillStyle=lg(c,0,H*.55,['#9fc3d6','#e6e1d3']);c.fillRect(0,0,W,H*.55);c.fillStyle=lg(c,H*.55,H,['#5d8597','#c7b89a']);c.fillRect(0,H*.55,W,H*.45);for(let i=0;i<40;i++){c.strokeStyle=`rgba(255,255,255,${.1+r()*.3})`;c.lineWidth=1+r()*2;c.beginPath();const y=H*(.58+r()*.4),x=r()*W;c.moveTo(x,y);c.lineTo(x+60+r()*200,y);c.stroke()}c.fillStyle='#2d2a25';c.fillRect(W*.7,H*.52,3,H*.06)}},
- {t:'光的格子',c:'建築',w:1000,h:1000,d(c,W,H,r){c.fillStyle='#d9d4c9';c.fillRect(0,0,W,H);for(let y=0;y<6;y++)for(let x=0;x<6;x++){const px=x*W/6,py=y*H/6;c.fillStyle='#b9b2a4';c.fillRect(px+8,py+8,W/6-16,H/6-16);c.fillStyle='#3b3a38';c.beginPath();c.moveTo(px+8,py+8);c.lineTo(px+W/6-8,py+8);c.lineTo(px+W/6-30,py+30);c.lineTo(px+30,py+30);c.lineTo(px+30,py+H/6-30);c.lineTo(px+8,py+H/6-8);c.fill()}c.fillStyle='rgba(255,220,160,.18)';c.beginPath();c.moveTo(0,H);c.lineTo(W,0);c.lineTo(W,H);c.fill()}},
- {t:'一朵安靜的花',c:'自然生態',w:1000,h:1250,d(c,W,H,r){c.fillStyle=lg(c,0,H,['#24321f','#41563a','#1a2416']);c.fillRect(0,0,W,H);for(let i=0;i<18;i++){c.fillStyle=`rgba(200,230,170,${r()*.12})`;c.beginPath();c.arc(r()*W,r()*H,30+r()*90,0,7);c.fill()}c.save();c.translate(W*.5,H*.45);for(let i=0;i<12;i++){c.rotate(Math.PI/6);c.fillStyle=i%2?'#f2a7b8':'#e98aa0';c.beginPath();c.ellipse(0,-H*.12,W*.07,H*.13,0,0,7);c.fill()}c.fillStyle='#f6d36b';c.beginPath();c.arc(0,0,W*.06,0,7);c.fill();c.restore();c.strokeStyle='#5d7a46';c.lineWidth=10;c.beginPath();c.moveTo(W*.5,H*.55);c.quadraticCurveTo(W*.46,H*.8,W*.52,H);c.stroke()}},
- {t:'沙丘的弧度',c:'風景',w:2100,h:900,d(c,W,H,r){c.fillStyle=lg(c,0,H*.5,['#7fb2d9','#f2dcc0']);c.fillRect(0,0,W,H);for(let k=0;k<4;k++){c.fillStyle=['#e0a96d','#c98a52','#b0703f','#8c552d'][k];c.beginPath();c.moveTo(0,H);const b=H*(.45+k*.13);for(let x=0;x<=W;x+=20)c.lineTo(x,b+Math.sin(x*.003+k*1.7)*H*.07);c.lineTo(W,H);c.fill()}}},
- {t:'霧中的林道',c:'自然生態',w:900,h:1350,d(c,W,H,r){c.fillStyle=lg(c,0,H,['#dfe4e0','#b9c2bc','#7f8b83']);c.fillRect(0,0,W,H);for(let l=0;l<3;l++)for(let i=0;i<9;i++){const x=r()*W,w=10+l*12+r()*14;c.fillStyle=`rgba(${60-l*18},${72-l*18},${66-l*18},${.25+l*.3})`;c.fillRect(x,0,w,H)}c.fillStyle='rgba(235,238,234,.35)';c.fillRect(0,H*.5,W,H*.2);c.fillStyle='#6a5a45';c.beginPath();c.moveTo(W*.42,H);c.lineTo(W*.49,H*.62);c.lineTo(W*.51,H*.62);c.lineTo(W*.62,H);c.fill()}},
- {t:'側光',c:'人像',w:1000,h:1250,d(c,W,H,r){c.fillStyle='#16161a';c.fillRect(0,0,W,H);const g=c.createRadialGradient(W*.3,H*.35,10,W*.3,H*.35,W*.8);g.addColorStop(0,'rgba(120,140,170,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#d9b49a';c.beginPath();c.ellipse(W*.48,H*.4,W*.16,H*.15,.1,0,7);c.fill();c.fillStyle='#0e0e10';c.beginPath();c.ellipse(W*.55,H*.4,W*.15,H*.16,.1,-1.2,1.9);c.fill();c.beginPath();c.ellipse(W*.5,H*.3,W*.2,H*.12,0,3.1,6.3);c.fill();c.fillStyle='#24242a';c.beginPath();c.moveTo(W*.12,H);c.quadraticCurveTo(W*.2,H*.62,W*.5,H*.6);c.quadraticCurveTo(W*.85,H*.62,W*.9,H);c.fill()}},
- {t:'拱廊',c:'建築',w:1500,h:1000,d(c,W,H,r){c.fillStyle='#efe6d6';c.fillRect(0,0,W,H);for(let i=0;i<6;i++){const x=W*(.04+i*.16),w=W*.12;c.fillStyle='#4b3f33';c.beginPath();c.moveTo(x,H*.9);c.lineTo(x,H*.4);c.arc(x+w/2,H*.4,w/2,Math.PI,0);c.lineTo(x+w,H*.9);c.fill();c.fillStyle='rgba(255,214,150,.45)';c.beginPath();c.moveTo(x+w,H*.9);c.lineTo(x+w*1.5,H);c.lineTo(x+w*.6,H);c.fill()}c.fillStyle='#c9b79a';c.fillRect(0,H*.9,W,H*.1)}},
- {t:'夜市的燈',c:'夜景',w:1200,h:800,d(c,W,H,r){c.fillStyle=lg(c,0,H,['#120c18','#2a1520','#0e0a10']);c.fillRect(0,0,W,H);for(let i=0;i<60;i++){const x=r()*W,y=H*(.1+r()*.5),s=8+r()*26;const g=c.createRadialGradient(x,y,0,x,y,s*2.4);const col=r()<.6?'255,120,70':'255,200,90';g.addColorStop(0,`rgba(${col},.9)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-s*3,y-s*3,s*6,s*6)}c.fillStyle='#08060a';for(let i=0;i<14;i++){const x=r()*W,h=H*(.18+r()*.14);c.beginPath();c.ellipse(x,H-h,14,18,0,0,7);c.fill();c.fillRect(x-20,H-h+14,40,h)}}}
-];
-
-async function buildSamples(){const out=[];
-  for(let i=0;i<KINDS.length;i++){const k=KINDS[i],s=.6,cv=document.createElement('canvas');cv.width=k.w*s|0;cv.height=k.h*s|0;const c=cv.getContext('2d');c.scale(s,s);k.d(c,k.w,k.h,rnd(1234+i*97));
-    const g=c.createRadialGradient(k.w/2,k.h/2,Math.min(k.w,k.h)*.3,k.w/2,k.h/2,Math.max(k.w,k.h)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');c.fillStyle=g;c.fillRect(0,0,k.w,k.h);
-    const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));
-    out.push({id:'s'+i,title:k.t,cat:k.c,w:k.w,h:k.h,url:bl?URL.createObjectURL(bl):cv.toDataURL('image/jpeg',.86),at:Date.now()-i*864e5*40,sample:true})}
-  return out}
 
 /* ---------- 底片顆粒（只產生一次的小圖磚） ---------- */
 {const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),d=x.createImageData(180,180);
@@ -542,7 +516,7 @@ function readTint(im){try{const c=document.createElement('canvas');c.width=c.hei
 const media=(p,alt)=>(p.type==='video'&&!p.thumb?`<video muted playsinline preload="metadata" src="${esc(p.url)}#t=0.5" aria-label="${esc(alt)}" style="width:100%;height:100%;object-fit:cover;display:block"></video>`:`<img loading="lazy" decoding="async" src="${esc(p.thumb||p.url)}" alt="${esc(alt)}">`)+(p.type==='video'?`<span class="play">▶ ${fmtDur(p.dur)}</span>`:'');
 const fmtDur=d=>{d=Math.round(+d||0);return Math.floor(d/60)+':'+String(d%60).padStart(2,'0')};
 const yearOf=p=>new Date(p.at||Date.now()).getFullYear();
-const base=()=>photos.length?photos:(samples||[]);
+const base=()=>photos;
 function list(){const b=base();return filter==='全部'?b:b.filter(p=>p.cat===filter)}
 function renderChips(){const b=base(),cnt={};b.forEach(p=>cnt[p.cat]=(cnt[p.cat]||0)+1);
   const used=cats.filter(c=>cnt[c]).concat(Object.keys(cnt).filter(c=>!cats.includes(c)));
@@ -555,7 +529,7 @@ function spanOf(p){const ar=p.w/p.h;return ar>=1.75?8:ar>=1.15?7:ar>=.9?5:ar>=.7
 function layout(){const g=$('gal');view=list();$('cntV').textContent=pad(view.length);
   const ju=dense||theme.layout==='justified';g.className=ju?(dense?'ju cp':'ju'):'ed';$('zoomBox').hidden=!ju||dense;
   document.querySelectorAll('#dens button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.d==='1')===dense)));
-  if(!view.length){g.innerHTML=samples===null&&!photos.length?'<div class="empty mono">LOADING…</div>':`<div class="empty">還沒有作品${canEdit?'，按「＋ 上傳」開始吧':''}</div>`;return}
+  if(!view.length){g.innerHTML=!ready?'<div class="empty mono">LOADING…</div>':`<div class="empty">還沒有作品${canEdit?'，按「＋ 上傳」開始吧':''}</div>`;return}
   const tot=pad(view.length);
   if(ju){const mob=window.innerWidth<600,W=g.clientWidth,gap=dense?(mob?3:4):(mob?4:10),T=dense?(mob?96:170):(mob?Math.max(120,rowH*.6):rowH);let rows=[],row=[],ar=0;
     view.forEach((p,i)=>{row.push(i);ar+=p.w/p.h;const h=(W-gap*(row.length-1))/ar;if(h<=T){rows.push([row,h]);row=[];ar=0}});
@@ -572,8 +546,8 @@ function layout(){const g=$('gal');view=list();$('cntV').textContent=pad(view.le
       <div class="cap"><div class="t"><span class="n">${pad(i+1)} / ${tot}</span><h3 class="${ttl?'':'un'}">${esc(ttl||'Untitled')}</h3></div><div class="m mono">${esc(catEn(p.cat))}<br>${yearOf(p)}</div></div></article>`}).join('');
   observe()}
 function renderAll(){renderChips();layout();renderHeroImg();
-  const n=$('note');if(!photos.length&&samples){n.hidden=false;n.innerHTML='<b>範例作品</b>：以下為示範用的繪製圖，上傳第一件作品後會自動隱藏。'}
-  else if(!live&&canEdit&&window.claude){n.hidden=false;n.innerHTML='<b>預覽模式</b>：目前無法連線儲存，上傳的作品重新整理後會消失。'}else n.hidden=true}
+  
+  const n=$('note');if(!live&&canEdit&&window.claude){n.hidden=false;n.innerHTML='<b>預覽模式</b>：目前無法連線儲存，上傳的作品重新整理後會消失。'}else n.hidden=true}
 let rt,lastW=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w===lastW)return;lastW=w;cancelAnimationFrame(rt);rt=requestAnimationFrame(()=>{if(dense||theme.layout==='justified')layout()})}).observe($('gal'));
 $('dens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d==='1';if(d===dense)return;dense=d;try{localStorage.setItem('pf-dense',d?'1':'0')}catch(x){}
   const g=$('gal');g.style.transition='opacity .25s';g.style.opacity=0;setTimeout(()=>{layout();g.style.opacity=1},220)});
@@ -588,7 +562,7 @@ function observe(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io?io.o
 
 /* ---------- 主圖與視差 ---------- */
 let heroSrc='';
-function renderHeroImg(){const b=photos.length?photos:(samples||[]);
+function renderHeroImg(){const b=photos;
   if(theme.hero){if(theme.hero!==heroSrc){heroSrc=theme.hero;const im=$('heroImg');im.classList.remove('ok');im.onload=()=>{im.classList.add('ok');readTint(im)};im.src=theme.hero;im.alt=''}return}
   /* 沒指定封面時用「最早」的一張橫幅作品，新上傳的作品不會把封面換掉 */
   const old=[...b].reverse();let p=b.find(x=>x.id===theme.heroId&&x.type!=='video')||old.find(x=>x.type!=='video'&&x.w>=x.h)||old.find(x=>x.type!=='video');
@@ -648,12 +622,11 @@ function parseArc(t){const out=[];let g=null;String(t||'').split('\n').forEach(l
   if(!g){g={tc:'經歷',en:'Archive',items:[]};out.push(g)}const p=l.split(/\s*[|｜]\s*/);g.items.push({y:p[0]||'',t:p[1]||'',m:p.slice(2).join(' ')})});return out.filter(x=>x.items.length).slice(0,12)}
 const arcText=a=>(a||[]).map(g=>`# ${g.tc}${g.en?' | '+g.en:''}\n`+g.items.map(x=>[x.y,x.t,x.m].filter((v,i)=>i<2||v).join(' | ')).join('\n')).join('\n\n');
 let avNew=null;
-function openAbout(){const p=profile,sm=!!p.sample,S=SAMPLE_PROFILE;
-  /* 範例內容只當淡色提示，不預先填入，避免把範例存成自己的資料 */
-  const put=(id,val,ph)=>{$(id).value=sm?'':val;$(id).placeholder=sm?ph:''};
-  put('fName',p.name||'',S.name);put('fEn',p.en||'',S.en);put('fTag',p.tag||'',S.tag);put('fLoc',p.loc||'',S.loc);
-  put('fQuote',p.quote||'',S.quote);put('fBio',p.bio||'',S.bio);put('fDisc',(p.disc||[]).map(x=>x.en+(x.tc?' | '+x.tc:'')).join('\n'),S.disc.map(x=>x.en+' | '+x.tc).join('\n'));
-  put('fArc',arcText(p.arc),arcText(S.arc));put('fMail',p.mail||'',S.mail);put('fIg',p.ig||'','不用加 @');
+function openAbout(){const p=profile;
+  const put=(id,val,ph)=>{$(id).value=val;$(id).placeholder=ph};
+  put('fName',p.name||'',PH.name);put('fEn',p.en||'',PH.en);put('fTag',p.tag||'',PH.tag);put('fLoc',p.loc||'',PH.loc);
+  put('fQuote',p.quote||'',PH.quote);put('fBio',p.bio||'',PH.bio);put('fDisc',(p.disc||[]).map(x=>x.en+(x.tc?' | '+x.tc:'')).join('\n'),PH.disc);
+  put('fArc',arcText(p.arc),PH.arc);put('fMail',p.mail||'',PH.mail);put('fIg',p.ig||'','不用加 @');
   $('fHeroOn').checked=p.heroOn!==false;$('fQuotes').value=qs().map(x=>x.en?x.zh+' | '+x.en:x.zh).join('\n');
   avNew=null;setAvPrev(p.avatar);$('abMsg').textContent='';closeMenu();show('abOv')}
 function setAvPrev(u){const a=$('avPrev');a.textContent='';if(u){const im=new Image();im.src=u;a.appendChild(im)}else a.textContent='＋'}
@@ -814,7 +787,7 @@ function measure(p){return new Promise(res=>{const done=(w,h,d)=>{p.w=w||3;p.h=h
   if(p.type==='video'){const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>done(v.videoWidth,v.videoHeight,v.duration);v.onerror=()=>done();v.src=p.url}
   else{const im=new Image();im.onload=()=>done(im.naturalWidth,im.naturalHeight);im.onerror=()=>done();im.src=p.thumb||p.url}
   setTimeout(()=>res(),8000)})}
-function normProfile(v){if(isBlank(v))return{...SAMPLE_PROFILE,quotes:v&&Array.isArray(v.quotes)?v.quotes:undefined,heroOn:v?v.heroOn!==false:true};
+function normProfile(v){if(isBlank(v))return{...EMPTY_PROFILE,quotes:v&&Array.isArray(v.quotes)?v.quotes:undefined,heroOn:v?v.heroOn!==false:true};
   return{name:str(v.name,30),en:str(v.en,30),tag:str(v.tag,40),loc:str(v.loc,30),heroOn:v.heroOn!==false,
     quotes:Array.isArray(v.quotes)?v.quotes.map(x=>({zh:str(x&&x.zh,80),en:str(x&&x.en,120)})):undefined,quote:str(v.quote,200),bio:str(v.bio,1200),
     disc:Array.isArray(v.disc)?v.disc.map(x=>({en:str(x&&x.en,40),tc:str(x&&x.tc,40)})).slice(0,12):[],
@@ -859,15 +832,16 @@ $('exBtn').onclick=async()=>{const b=$('exBtn'),m=$('exMsg');b.disabled=true;m.t
 
 /* ---------- 啟動 ---------- */
 applyTheme(theme);renderProfile();renderAll();observe();
-(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>buildSamples().then(s=>{samples=s;renderAll()}));
+const shown=()=>requestAnimationFrame(()=>document.documentElement.classList.remove('pre'));
 (async()=>{
   const C=window.claude;
-  if(!C||!C.use){if(await loadStatic()){canEdit=false;live=true;setEdit();return}canEdit=location.protocol==='file:';setEdit();return}
+  if(!C||!C.use){const ok=await loadStatic();boot();if(ok){canEdit=false;live=true;setEdit();renderProfile();renderAll();shown();return}canEdit=location.protocol==='file:';setEdit();renderAll();shown();return}
+  shown();
   const [d,a]=await Promise.all([C.use('db').catch(()=>null),C.use('assets').catch(()=>null)]);db=d;assets=a;
-  canEdit=!!assets;setEdit();if(!db){renderAll();return}
+  canEdit=!!assets;setEdit();if(!db){boot();renderAll();return}
   const timer=setTimeout(()=>{if(!live)toast('資料連線較慢，稍候會自動更新')},10000);
-  db.collection('photos').orderBy('at','desc').onSnapshot(s=>{live=true;clearTimeout(timer);photos=s.docs.map(x=>normPhoto(x.data(),x.id)).filter(p=>p.url);photos.forEach(p=>{if(!p.w||!p.h){p.w=3;p.h=2}});renderAll()},
-    e=>{clearTimeout(timer);console.warn(e);renderAll()});
+  db.collection('photos').orderBy('at','desc').onSnapshot(s=>{live=true;clearTimeout(timer);photos=s.docs.map(x=>normPhoto(x.data(),x.id)).filter(p=>p.url);boot();photos.forEach(p=>{if(!p.w||!p.h){p.w=3;p.h=2}});renderAll()},
+    e=>{clearTimeout(timer);console.warn(e);boot();renderAll()});
   db.doc('site/profile').onSnapshot(s=>{profile=normProfile(s.exists?s.data():null);renderProfile()},()=>{});
   db.doc('site/theme').onSnapshot(s=>{if(s.exists)useTheme(normTheme(s.data()))},()=>{});
   db.doc('site/cats').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list))cats=s.data().list.map(String).slice(0,40)},()=>{});
