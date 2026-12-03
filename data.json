@@ -4,6 +4,7 @@
       "url": "/photos/IMG_3366.jpeg",
       "title": "小綿",
       "cat": "人像",
+      "catx": "COS",
       "at": "",
       "thumb": ""
     },
@@ -11,6 +12,7 @@
       "url": "/photos/IMG_3364.jpeg",
       "title": "小綿",
       "cat": "人像",
+      "catx": "COS",
       "at": "",
       "thumb": ""
     },
@@ -18,6 +20,7 @@
       "url": "/photos/IMG_2923.jpeg",
       "title": "",
       "cat": "人像",
+      "catx": "COS",
       "at": "",
       "thumb": ""
     },
@@ -25,8 +28,9 @@
       "url": "/photos/IMG_2921.jpeg",
       "title": "",
       "cat": "人像",
+      "catx": "COS",
       "at": "",
-      "thumb": ""
+      "thumb": "/photos/received_1714337439772872.jpeg"
     }
   ],
   "profile": {
