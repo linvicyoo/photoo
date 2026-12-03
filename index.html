@@ -95,7 +95,7 @@ a{color:inherit;text-decoration:none}
 .pill.sm{min-height:26px;padding:0 10px;font-size:10px}
 [hidden]{display:none!important}
 /* 底片顆粒與游標 */
-.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;background-size:180px 180px}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;background-size:180px 180px;transform:translateZ(0);will-change:transform;contain:strict}
 .nograin .grain{display:none}
 .cd,.cr{position:fixed;left:0;top:0;pointer-events:none;z-index:200;opacity:0;transition:opacity .3s;will-change:transform}
 .cd{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--acc)}
@@ -173,7 +173,7 @@ header.over{color:#F2EFE9}header.over .pill{border-color:rgba(255,255,255,.28)}h
 #gal.ed{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(24px,3.6vw,56px);row-gap:clamp(56px,6vw,88px);align-items:start}
 .card{min-width:0}
 .fr{display:block;width:100%;position:relative;overflow:hidden;background:var(--ph);border-radius:2px;contain:paint}
-.fr img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.001);transition:transform 1.2s cubic-bezier(.19,1,.22,1),filter .8s}
+.fr img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.001);transition:transform 1.2s cubic-bezier(.19,1,.22,1)}
 .card:hover .fr img,.ph:hover img{transform:scale(1.035)}
 .ffx .fr img,.ffx .ph img,.ffx #lbImg{filter:contrast(1.1) saturate(.88) brightness(.94)}
 .cap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
