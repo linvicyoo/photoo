@@ -801,7 +801,7 @@ let staticMode=false;
 const okUrl=v=>typeof v!=='string'?'':v.startsWith('/_blob/')?v:(staticMode&&/^\/?photos\/(thumbs\/)?[\w.~%-]+$/.test(v))?v.replace(/^\//,''):'';
 const str=(x,n)=>String(x??'').slice(0,n);
 function normPhoto(v,id){let url=okUrl(v.url)||(!staticMode&&v.asset?'/_blob/'+v.asset:'');if(/\.(heic|heif|tiff?|raw|dng|cr2|nef|arw)$/i.test(url))url='';/* 瀏覽器無法顯示的格式就不列出 */
-  return{id:str(id||url,120),title:str(v.title,40),cat:str(v.cat||'其他',12),w:+v.w||0,h:+v.h||0,at:+v.at||Date.parse(v.at)||0,asset:v.asset,thumbAsset:v.thumbAsset,
+  return{id:str(id||url,120),title:str(v.title,40),cat:str(String(v.catx||'').trim()||v.cat||'其他',12),/* catx＝後台自填的新分類 */w:+v.w||0,h:+v.h||0,at:+v.at||Date.parse(v.at)||0,asset:v.asset,thumbAsset:v.thumbAsset,
     type:v.type==='video'||/\.(mp4|webm|mov|m4v)$/i.test(url)?'video':'photo',dur:+v.dur||0,thumb:okUrl(v.thumb),url}}
 /* Decap CMS 存檔時不會記錄長寬：開頁時自己量一次 */
 function measure(p){return new Promise(res=>{const done=(w,h,d)=>{p.w=w||3;p.h=h||2;if(d)p.dur=d;res()};
