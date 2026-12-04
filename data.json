@@ -155,7 +155,7 @@
     "img": "",
     "dim": 50,
     "fx": true,
-    "grain": true,
+    "grain": false,
     "rev": true,
     "cur": true,
     "num": true
