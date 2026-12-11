@@ -184,7 +184,7 @@ header.over{color:#F2EFE9}header.over .pill{border-color:rgba(255,255,255,.28)}h
 .cap .n{font:400 11px var(--mono);letter-spacing:.18em;color:var(--acc)}
 .nonum .cap .n{display:none}
 .cap h3{margin:0;font:500 clamp(17px,1.6vw,21px)/1.35 var(--sans);letter-spacing:.08em;transition:color .3s}
-.cap h3.un{color:var(--mute);font-style:italic;font-family:var(--sen)}
+.cap h3.un{color:var(--mute)}
 .card:hover .cap h3{color:var(--acc)}
 .cap .m{text-align:right;flex:none;line-height:1.7;color:var(--mute)}
 .play{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:500 11px var(--mono);letter-spacing:.1em}
@@ -317,7 +317,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 
 <div class="mmenu" id="mmenu" aria-hidden="true">
   <div class="top"><span class="brand"><b id="mName"></b></span><button class="mono" id="menuX" style="padding:10px 4px" aria-label="關閉選單">CLOSE ✕</button></div>
-  <nav><a href="#works"><b>Works</b><span class="mono mute">01 / 作品</span></a><a href="#about"><b>About</b><span class="mono mute">02 / 關於</span></a><a href="#archive" class="nArc"><b>Archive</b><span class="mono mute">03 / 經歷</span></a><a href="#contact" class="nCt"><b>Contact</b><span class="mono mute">04 / 聯絡</span></a></nav>
+  <nav><a href="#works"><b>Works</b><span class="mono mute">01 / 作品</span></a><a href="#about"><b>About</b><span class="mono mute">02 / 關於</span></a><a href="#archive" class="nArc"><b>Archive</b><span class="mono mute">03 / 經歷</span></a><a href="#contact" class="nCt"><b>Contact</b><span class="mono mute"><span class="ctNo">04</span> / 聯絡</span></a></nav>
   <div class="ow"><button class="pill mode-b" id="mMode" aria-label="切換明暗">切換明暗</button></div>
   <div class="ow" id="mOwn" hidden><button class="pill" id="mTh">外觀設定</button><button class="pill" id="mAb">編輯自介</button></div>
 </div>
@@ -366,7 +366,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.7}
 </div></section>
 
 <section id="contact" class="sb"><div class="wrap sec ctg">
-  <div class="rv"><p class="lab">04 / Contact</p><h2 class="h2">Let's keep<br><em>the light.</em></h2>
+  <div class="rv"><p class="lab"><span class="ctNo">04</span> / Contact</p><h2 class="h2">Let's keep<br><em>the light.</em></h2>
     <p class="sdesc">想聊拍攝、合作，或只是交換作品心得，都歡迎來信。</p></div>
   <div class="rv">
     <div class="crow" id="ctMail"><p class="mono mute" style="margin:0">Email — 點一下複製</p>
@@ -543,7 +543,7 @@ function layout(){const g=$('gal');view=list();$('cntV').textContent=pad(view.le
     const ttl=p.title||'';
     return `<article class="card rv" style="grid-column:${start} / span ${span};margin-top:${mt}px">
       <button class="fr" data-i="${i}" data-cur="ph" style="aspect-ratio:${p.w} / ${p.h}" aria-label="${esc(ttl||p.cat)}">${media(p,ttl||p.cat)}</button>
-      <div class="cap"><div class="t"><span class="n">${pad(i+1)} / ${tot}</span><h3 class="${ttl?'':'un'}">${esc(ttl||'Untitled')}</h3></div><div class="m mono">${esc(catEn(p.cat))}<br>${yearOf(p)}</div></div></article>`}).join('');
+      <div class="cap"><div class="t"><span class="n">${pad(i+1)} / ${tot}</span>${ttl?`<h3>${esc(ttl)}</h3>`:''}</div><div class="m mono">${esc(catEn(p.cat))}<br>${yearOf(p)}</div></div></article>`}).join('');
   observe()}
 function renderAll(){renderChips();layout();renderHeroImg();
   
@@ -596,7 +596,7 @@ function renderProfile(){const p=profile,big=p.en||p.name||'Portfolio';
   const d=Array.isArray(p.disc)?p.disc:[];$('discBox').hidden=!d.length;$('aDisc').innerHTML=d.map((x,i)=>`<div><b>${esc(x.en||x.tc)}</b><span class="mono mute">${pad(i+1)} · ${esc(x.tc||'')}</span></div>`).join('');
   const av=$('av');av.textContent='';if(p.avatar){const im=new Image();im.src=p.avatar;im.alt=p.name||'';av.appendChild(im)}else av.textContent=(p.en||p.name||'P').trim().charAt(0).toUpperCase();
   const arc=Array.isArray(p.arc)?p.arc.filter(g=>g.items&&g.items.length):[];
-  $('archive').hidden=!arc.length&&!canEdit;document.querySelectorAll('.nArc').forEach(a=>a.hidden=$('archive').hidden);
+  $('archive').hidden=!arc.length&&!canEdit;document.querySelectorAll('.nArc').forEach(a=>a.hidden=$('archive').hidden);document.querySelectorAll('.ctNo').forEach(x=>x.textContent=$('archive').hidden?'03':'04');
   $('arcList').innerHTML=arc.length?arc.map(g=>`<div class="ag"><div class="agh"><span class="mono acc">${esc(g.en||'')}</span><span class="mute" style="font:400 13px var(--sans);letter-spacing:.2em">${esc(g.tc||'')}</span></div>
     ${g.items.map(x=>`<div class="ar"><div class="l"><span class="mono mute">${esc(x.y)}</span><span>${esc(x.t)}</span></div><span class="mono mute">${esc(x.m||'')}</span></div>`).join('')}</div>`).join(''):'<p class="mute" style="margin-top:40px">還沒有經歷，按「編輯自介」新增。（訪客看不到這個空區塊）</p>';
   $('mailT').textContent=p.mail||'';$('ctMail').hidden=!p.mail;$('mailTo').href=p.mail?'mailto:'+encodeURIComponent(p.mail).replace('%40','@'):'#';
@@ -832,7 +832,10 @@ $('exBtn').onclick=async()=>{const b=$('exBtn'),m=$('exMsg');b.disabled=true;m.t
 
 /* ---------- 啟動 ---------- */
 applyTheme(theme);renderProfile();renderAll();observe();
-const shown=()=>requestAnimationFrame(()=>document.documentElement.classList.remove('pre'));
+const shown=()=>{const go=()=>requestAnimationFrame(()=>document.documentElement.classList.remove('pre'));
+  /* 等封面照片載好再顯示（最多多等 1.5 秒），避免先看到黑色的封面 */
+  const im=$('heroImg');if(!document.documentElement.classList.contains('pre')||!im.getAttribute('src')||im.complete)return go();
+  const t=setTimeout(go,1500);im.addEventListener('load',()=>{clearTimeout(t);go()},{once:true});im.addEventListener('error',()=>{clearTimeout(t);go()},{once:true})};
 (async()=>{
   const C=window.claude;
   if(!C||!C.use){const ok=await loadStatic();boot();if(ok){canEdit=false;live=true;setEdit();renderProfile();renderAll();shown();return}canEdit=location.protocol==='file:';setEdit();renderAll();shown();return}
