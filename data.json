@@ -1,4 +1,16 @@
 {
+  "batch": [
+    {
+      "imgs": [
+        "/photos/IMG_3914.webp",
+        "/photos/IMG_3898.webp"
+      ],
+      "cat": "風景",
+      "catx": "Cos",
+      "title": "羽兒",
+      "at": "2026-12-06"
+    }
+  ],
   "photos": [
     {
       "url": "/photos/IMG_2923.jpeg",
