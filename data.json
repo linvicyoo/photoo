@@ -2,6 +2,26 @@
   "batch": [
     {
       "imgs": [
+        "/photos/IMG_3900.webp",
+        "/photos/IMG_3919.webp"
+      ],
+      "cat": "風景",
+      "catx": "Cos",
+      "title": "栞",
+      "at": "2026-12-06"
+    },
+    {
+      "imgs": [
+        "/photos/IMG_3902.webp",
+        "/photos/IMG_3903.webp"
+      ],
+      "cat": "風景",
+      "catx": "Cos",
+      "title": "熙玥",
+      "at": "2026-12-06"
+    },
+    {
+      "imgs": [
         "/photos/IMG_3906.webp",
         "/photos/IMG_3897.webp",
         "/photos/IMG_3566.webp"
