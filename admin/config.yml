@@ -17,6 +17,17 @@ slug:
   encoding: "ascii"           # 檔名只留英數，避免中文檔名造成連結問題
   clean_accents: true
 
+# 上傳前在瀏覽器先把照片轉成 WebP、長邊最多 2400px（iPhone 的 HEIC 也會一起轉好）
+# 檔案會小很多，一次存多張比較不會失敗
+media_libraries:
+  all:
+    transformations:
+      raster_image:
+        format: webp
+        quality: 85
+        width: 2400
+        height: 2400
+
 collections:
   - name: site
     label: "作品集"
@@ -28,6 +39,19 @@ collections:
         label: "作品、自介、外觀"
         file: "data.json"
         fields:
+          - label: "一次上傳多張（每組可一次選多張照片，同一組共用分類；新的一組會放在最上面，整組排在下面單張作品的前面）"
+            name: batch
+            widget: list
+            add_to_top: true
+            label_singular: "一組照片"
+            summary: "{{fields.cat}}{{fields.catx}}｜{{fields.title}}"
+            required: false
+            fields:
+              - { label: "照片（可一次選多張）", name: imgs, widget: image, multiple: true }
+              - { label: "分類", name: cat, widget: select, options: ["風景", "人像", "街拍", "建築", "自然生態", "夜景", "旅行", "其他"], default: "風景" }
+              - { label: "新分類（選填：選單裡沒有的分類打在這裡）", name: catx, widget: string, required: false }
+              - { label: "標題（選填，整組共用）", name: title, widget: string, required: false }
+              - { label: "日期（選填）", name: at, widget: datetime, required: false, default: "{{now}}", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
           - label: "作品（最上面的排在最前面；新增的作品會自動放到最上面，也可拖曳排序）"
             name: photos
             widget: list
@@ -36,7 +60,7 @@ collections:
             summary: "{{fields.title}}（{{fields.cat}}）"
             required: false
             fields:
-              - { label: "照片或影片（JPG／PNG／WebP 原圖直接傳，網站會自動縮小；iPhone 的 HEIC 請先轉 JPG；影片用 MP4）", name: url, widget: file }
+              - { label: "照片或影片（照片直接傳，上傳前會自動縮小並轉成 WebP，iPhone 的 HEIC 也可以；影片用 MP4）", name: url, widget: file }
               - { label: "標題（選填）", name: title, widget: string, required: false }
               - label: "分類"
                 name: cat
