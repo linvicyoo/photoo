@@ -2,6 +2,17 @@
   "batch": [
     {
       "imgs": [
+        "/photos/IMG_3906.webp",
+        "/photos/IMG_3897.webp",
+        "/photos/IMG_3566.webp"
+      ],
+      "cat": "風景",
+      "catx": "Cos",
+      "title": "麻糬鼠",
+      "at": "2026-12-06"
+    },
+    {
+      "imgs": [
         "/photos/IMG_3914.webp",
         "/photos/IMG_3898.webp"
       ],
@@ -14,18 +25,18 @@
   "photos": [
     {
       "url": "/photos/IMG_2923.jpeg",
-      "title": "",
+      "title": "指南",
       "cat": "人像",
       "catx": "COS",
-      "at": "",
+      "at": "2026-10-09",
       "thumb": ""
     },
     {
       "url": "/photos/IMG_2921.jpeg",
-      "title": "",
+      "title": "指南",
       "cat": "人像",
       "catx": "COS",
-      "at": "",
+      "at": "2026-10-09",
       "thumb": ""
     },
     {
