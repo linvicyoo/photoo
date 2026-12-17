@@ -39,28 +39,17 @@ collections:
         label: "作品、自介、外觀"
         file: "data.json"
         fields:
-          - label: "一次上傳多張（每組可一次選多張照片，同一組共用分類；新的一組會放在最上面，整組排在下面單張作品的前面）"
-            name: batch
-            widget: list
-            add_to_top: true
-            label_singular: "一組照片"
-            summary: "{{fields.cat}}{{fields.catx}}｜{{fields.title}}"
-            required: false
-            fields:
-              - { label: "照片（可一次選多張）", name: imgs, widget: image, multiple: true }
-              - { label: "分類", name: cat, widget: select, options: ["風景", "人像", "街拍", "建築", "自然生態", "夜景", "旅行", "其他"], default: "風景" }
-              - { label: "新分類（選填：選單裡沒有的分類打在這裡）", name: catx, widget: string, required: false }
-              - { label: "標題（選填，整組共用）", name: title, widget: string, required: false }
-              - { label: "日期（選填）", name: at, widget: datetime, required: false, default: "{{now}}", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
-          - label: "作品（最上面的排在最前面；新增的作品會自動放到最上面，也可拖曳排序）"
+          - label: "作品（最上面的排在最前面；新增的作品會自動放到最上面；用每項右上的 ↑↓ 或「⋮ → 移到」排順序）"
             name: photos
             widget: list
             add_to_top: true
             label_singular: "作品"
-            summary: "{{fields.title}}（{{fields.cat}}）"
+            summary: "{{fields.title}}｜{{fields.catx}}{{fields.cat}}"
             required: false
             fields:
-              - { label: "照片或影片（照片直接傳，上傳前會自動縮小並轉成 WebP，iPhone 的 HEIC 也可以；影片用 MP4）", name: url, widget: file }
+              - { label: "📌 釘選到最前面（最多 4 張，超過的不會釘選）", name: pin, widget: boolean, default: false, required: false }
+              - { label: "多張照片（可一次選多張；同一項共用下面的標題和分類）", name: imgs, widget: image, multiple: true, required: false }
+              - { label: "單張照片或影片（只傳一張、或是影片時用這格；影片用 MP4）", name: url, widget: file, required: false }
               - { label: "標題（選填）", name: title, widget: string, required: false }
               - label: "分類"
                 name: cat
