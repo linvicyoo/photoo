@@ -800,10 +800,14 @@ function useTheme(t){theme=t;savedTheme={...t};if(!$('thOv').classList.contains(
 /* 放到 GitHub Pages／Netlify 時：讀同資料夾的 data.json，唯讀展示 */
 async function loadStatic(){if(location.protocol==='file:')return false;try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)return false;const d=await r.json();if(!d||typeof d!=='object')return false;
   staticMode=true;if(Array.isArray(d.cats))cats=d.cats.map(String).slice(0,40);
-  /* 後台「一次上傳多張」：每組多張照片共用分類／標題，排在單張作品前面 */
-  const B=[];(Array.isArray(d.batch)?d.batch:[]).forEach((g,gi)=>{if(!g||typeof g!=='object')return;const L=Array.isArray(g.imgs)?g.imgs:(typeof g.imgs==='string'?[g.imgs]:[]);
-    L.slice(0,200).forEach((u,k)=>{if(typeof u==='string')B.push({url:u,title:g.title,cat:g.cat,catx:g.catx,at:g.at,id:'b'+gi+'_'+k})})});
-  const seen=new Set();photos=[...B,...(Array.isArray(d.photos)?d.photos:[])].filter(p=>p&&typeof p==='object').map(p=>normPhoto(p,p.id)).filter(p=>p.url&&!seen.has(p.url)&&seen.add(p.url));
+  /* 每項作品可以是一張（url）或一次多張（imgs），同一項共用標題和分類；舊版的 batch 一樣讀得到 */
+  const L=[],seen=new Set();const add=(u,g,k,pin)=>{if(typeof u!=='string'||!u||seen.has(u))return;seen.add(u);L.push({p:{url:u,title:g.title,cat:g.cat,catx:g.catx,at:g.at,thumb:g.thumb,type:g.type,dur:g.dur,w:g.w,h:g.h},k,pin})};
+  const items=[...(Array.isArray(d.batch)?d.batch:[]),...(Array.isArray(d.photos)?d.photos:[])];
+  items.forEach((g,gi)=>{if(!g||typeof g!=='object')return;const pin=g.pin===true;const im=Array.isArray(g.imgs)?g.imgs:(typeof g.imgs==='string'?[g.imgs]:[]);
+    im.slice(0,200).forEach((u,k)=>add(u,{...g,thumb:''},'i'+gi+'_'+k,pin));add(g.url,g,'u'+gi,pin)});
+  /* 📌 釘選：最多 4 張排到最前面 */
+  const P=L.filter(x=>x.pin).slice(0,4);const ord=[...P,...L.filter(x=>!P.includes(x))];
+  photos=ord.map(x=>normPhoto(x.p,x.k)).filter(p=>p.url);
   /* GitHub 自動縮圖產生的 thumbs.json（沒有就略過）：作品牆改用小縮圖，也省去量尺寸 */
   try{const t=await fetch('thumbs.json',{cache:'no-store'});if(t.ok){const m=await t.json();photos.forEach(p=>{const e=m&&m[p.url];if(!e||p.type==='video')return;
     if(!p.thumb){const th=okUrl(e.thumb);if(th)p.thumb=th}if(+e.w&&+e.h){p.w=+e.w;p.h=+e.h}})}}catch(e){}
