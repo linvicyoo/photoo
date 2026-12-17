@@ -109,7 +109,7 @@
       "thumb": ""
     },
     {
-      "pin": false,
+      "pin": true,
       "imgs": [],
       "url": "/photos/cos-video-louder.mp4",
       "title": "鏡頭簽",
