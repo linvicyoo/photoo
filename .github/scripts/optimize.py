@@ -71,8 +71,12 @@ site = f"https://{owner.lower()}.github.io/" + ("" if rname.lower() == f"{owner.
 def first_image():
     if theme.get("hero"):
         return theme["hero"].lstrip("/")
-    for p in data.get("photos") or []:
-        u = (p.get("url") or "").lstrip("/")
+    urls = [u for g in (data.get("batch") or []) if isinstance(g, dict) for u in (g.get("imgs") or []) if isinstance(u, str)]
+    for p in (data.get("photos") or []):
+        if isinstance(p, dict):
+            urls += [u for u in (p.get("imgs") or []) if isinstance(u, str)] + [p.get("url") or ""]
+    for u in urls:
+        u = u.lstrip("/")
         if u in index:
             return u
     return ""
