@@ -285,15 +285,15 @@
   "theme": {
     "hero": "/photos/IMG_2011.jpeg",
     "layout": "editorial",
-    "mode": "system",
+    "mode": "light",
     "bg": "default",
     "color": "#85CED1",
     "img": "",
     "dim": 50,
     "fx": true,
     "grain": false,
-    "rev": true,
-    "cur": true,
+    "rev": false,
+    "cur": false,
     "num": true
   }
 }
