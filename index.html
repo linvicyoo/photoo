@@ -568,8 +568,10 @@ function renderHeroImg(){const b=photos;
   const old=[...b].reverse();let p=b.find(x=>x.id===theme.heroId&&x.type!=='video')||old.find(x=>x.type!=='video'&&x.w>=x.h)||old.find(x=>x.type!=='video');
   const u=p?p.url:'';if(u===heroSrc)return;heroSrc=u;const im=$('heroImg');im.classList.remove('ok');if(!u){im.removeAttribute('src');return}im.onload=()=>{im.classList.add('ok');readTint(im)};im.src=u;im.alt=p.title||''}
 let sy=0,sTick=false;
+/* iPad／手機（觸控）捲動時由系統另外處理畫面，用程式跟著移動封面會一頓一頓的「跳」，所以只在電腦開視差 */
+const PARA=matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function onScroll(){sy=window.scrollY;if(sTick)return;sTick=true;requestAnimationFrame(()=>{sTick=false;const h=window.innerHeight;
-  if(sy<h*1.2)$('heroImg').style.transform=`translate3d(0,${Math.round(sy*.22)}px,0)`;
+  if(PARA&&sy<h*1.2)$('heroImg').style.transform=`translate3d(0,${Math.round(sy*.22)}px,0)`;
   const over=sy<h-90;$('hdr').classList.toggle('over',over);$('hdr').classList.toggle('solid',!over&&sy>10)})}
 window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 $('toTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
@@ -809,7 +811,7 @@ async function loadStatic(){if(location.protocol==='file:')return false;try{cons
   const P=L.filter(x=>x.pin).slice(0,4);const ord=[...P,...L.filter(x=>!P.includes(x))];
   photos=ord.map(x=>normPhoto(x.p,x.k)).filter(p=>p.url);
   /* GitHub 自動縮圖產生的 thumbs.json（沒有就略過）：作品牆改用小縮圖，也省去量尺寸 */
-  try{const t=await fetch('thumbs.json',{cache:'no-store'});if(t.ok){const m=await t.json();photos.forEach(p=>{const e=m&&m[p.url];if(!e||p.type==='video')return;
+  try{const t=await fetch('thumbs.json',{cache:'no-store'});if(t.ok){const m=await t.json();photos.forEach(p=>{if(p.type==='video'){/* 影片：封面用它的小縮圖，尺寸也用封面的，不用先載影片 */const v=p.thumb&&m&&m[p.thumb];if(v){const th=okUrl(v.thumb);if(th)p.thumb=th;if(+v.w&&+v.h){p.w=+v.w;p.h=+v.h}}return}const e=m&&m[p.url];if(!e)return;
     if(!p.thumb){const th=okUrl(e.thumb);if(th)p.thumb=th}if(+e.w&&+e.h){p.w=+e.w;p.h=+e.h}})}}catch(e){}
   await Promise.all(photos.filter(p=>!p.w||!p.h).map(measure));photos.forEach(p=>{if(!p.w||!p.h){p.w=3;p.h=2}});
   profile=normProfile(d.profile||null);if(d.theme)useTheme(normTheme(d.theme));return true}catch(e){return false}}
